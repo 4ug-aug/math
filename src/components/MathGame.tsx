@@ -2,20 +2,32 @@ import { useState, useEffect } from "react";
 import { BlockMath } from "react-katex";
 import { toast } from "sonner";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { problems, type Problem } from "@/lib/problems";
-import { AlertCircle, CheckCircle2, Lightbulb, ArrowRight, RotateCcw } from "lucide-react";
+import { AlertCircle, CheckCircle2, Lightbulb, ArrowRight, RotateCcw, Flame } from "lucide-react";
 
 export function MathGame() {
   const [currentProblem, setCurrentProblem] = useState<Problem | null>(null);
   const [userAnswer, setUserAnswer] = useState("");
   const [revealedHints, setRevealedHints] = useState(0);
   const [status, setStatus] = useState<"playing" | "correct" | "incorrect">("playing");
+  const [streak, setStreak] = useState(0);
 
   useEffect(() => {
+    // Load streak from localStorage
+    const savedStreak = localStorage.getItem("qed-streak");
+    if (savedStreak) {
+      setStreak(parseInt(savedStreak, 10));
+    }
     loadNewProblem();
   }, []);
+
+  const updateStreak = (newStreak: number) => {
+    setStreak(newStreak);
+    localStorage.setItem("qed-streak", newStreak.toString());
+  };
 
   const loadNewProblem = () => {
     const randomIndex = Math.floor(Math.random() * problems.length);
@@ -48,10 +60,20 @@ export function MathGame() {
     if (isCorrect) {
       setStatus("correct");
       toast.success("Correct! Well done.");
+      updateStreak(streak + 1);
     } else {
       setStatus("incorrect");
-      toast.error("Incorrect, try again.");
+      toast.error("Incorrect, streak reset.");
+      updateStreak(0);
     }
+  };
+
+  const handleSkip = () => {
+    if (status !== "correct") {
+       updateStreak(0);
+       toast.info("Problem skipped, streak reset.");
+    }
+    loadNewProblem();
   };
 
   const handleRevealHint = () => {
@@ -63,9 +85,16 @@ export function MathGame() {
   if (!currentProblem) return <div className="text-center text-muted-foreground">Loading...</div>;
 
   return (
-    <div className="w-full max-w-xl mx-auto">
+    <div className="w-full max-w-xl mx-auto space-y-4">
+      <div className="flex justify-end px-1">
+        <Badge variant="secondary" className="gap-1.5 py-1 px-3 text-sm">
+          <Flame className="h-4 w-4 fill-orange-500 text-orange-500" />
+          <span>{streak}</span>
+        </Badge>
+      </div>
+
       <Card className="border shadow-sm">
-        <CardHeader className="pb-2 px-4 flex flex-row items-center justify-between space-y-0">
+        <CardHeader className="pb-2 pt-4 px-4 flex flex-row items-center justify-between space-y-0">
           <span className="text-sm font-medium text-muted-foreground">
             Problem #{currentProblem.id}
           </span>
@@ -157,7 +186,7 @@ export function MathGame() {
                <Button 
                  variant="secondary" 
                  className="col-span-1" 
-                 onClick={loadNewProblem}
+                 onClick={handleSkip}
                >
                  <RotateCcw className="h-4 w-4" />
                </Button>
