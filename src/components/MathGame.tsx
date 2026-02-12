@@ -94,7 +94,7 @@ export function MathGame() {
       </div>
 
       <Card className="border shadow-sm">
-        <CardHeader className="pb-2 pt-4 px-4 flex flex-row items-center justify-between space-y-0">
+        <CardHeader className="pb-2 px-4 flex flex-row items-center justify-between space-y-0">
           <span className="text-sm font-medium text-muted-foreground">
             Problem #{currentProblem.id}
           </span>
